@@ -1,8 +1,8 @@
-import { useState, useEffect, useCallback, useMemo } from "react";
+import { useState, useEffect, useCallback, useMemo, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
-import { LearningCard } from "@/components/LearningCard";
-import { VideoExampleCard } from "@/components/VideoExampleCard";
+import { Stage } from "@/components/stage/Stage";
 import { AppDialog, HeaderChip, HeaderSelect, PillButton, PillButtonRow } from "@/components/ds";
+import type { StageView } from "@/lib/stage/stageMachine";
 import { CompareDialog } from "@/components/CompareDialog";
 import {
   calculateNextReview,
@@ -36,6 +36,15 @@ const MASTERY_INTERVAL_DAYS = 7;
 export const getWords = () => AVAILABLE_WORDS.map((w) => w.english);
 
 const DECK_STORAGE_KEY = "koala.deck";
+const VIEW_STORAGE_KEY = "koala.view";
+
+const loadView = (): StageView => {
+  try {
+    return localStorage.getItem(VIEW_STORAGE_KEY) === "quiz" ? "quiz" : "practice";
+  } catch {
+    return "practice";
+  }
+};
 
 const loadDeckChoice = (): DeckChoice => {
   try {
@@ -97,7 +106,7 @@ const ProgressBar = ({ current, total }: ProgressBarProps) => {
 
   return (
     <div
-      className="w-full bg-sage-50 rounded-full h-2 overflow-hidden"
+      className="w-full bg-[color-mix(in_srgb,var(--sage-200)_80%,transparent)] rounded-full h-2 overflow-hidden"
       role="progressbar"
       aria-valuenow={current}
       aria-valuemin={0}
@@ -125,7 +134,7 @@ const ProgressStats = ({
   practiced,
   mastered,
 }: ProgressStatsProps) => (
-  <div className="flex items-center justify-center gap-6 mb-3 text-sm">
+  <div className="flex items-center justify-center gap-6 mb-1 text-sm">
     <span className="font-semibold text-ink">
       {current} of {total}
     </span>
@@ -138,12 +147,41 @@ const ProgressStats = ({
   </div>
 );
 
-interface WordDisplayProps {
-  english: string;
-  korean: string;
+interface WordBadgesProps {
   tricky?: boolean;
   accuracy?: number;
   onCompare?: () => void;
+}
+
+/** "tricky sign" tag and "Compare with…" button, shown inline with the word. */
+const WordBadges = ({ tricky, accuracy, onCompare }: WordBadgesProps) =>
+  tricky || onCompare ? (
+    <div className="flex flex-wrap items-center gap-2 self-center">
+      {tricky && (
+        <HeaderChip
+          title={
+            accuracy !== undefined
+              ? `Fluent signers were recognised ${Math.round(accuracy * 100)}% of the time on this sign.`
+              : undefined
+          }
+        >
+          <Flame className="h-3.5 w-3.5" aria-hidden="true" />
+          tricky sign
+        </HeaderChip>
+      )}
+      {onCompare && (
+        <PillButton size="sm" variant="secondary" icon={<GitCompare className="h-4 w-4" />} onClick={onCompare}>
+          Compare with…
+        </PillButton>
+      )}
+    </div>
+  ) : null;
+
+interface WordDisplayProps {
+  english: string;
+  korean: string;
+  /** Tags shown inline after the word ("tricky sign", "Compare with…"). */
+  badges?: ReactNode;
   onPrevious: () => void;
   onNext: () => void;
   canGoPrevious: boolean;
@@ -152,61 +190,50 @@ interface WordDisplayProps {
 const WordDisplay = ({
   english,
   korean,
-  tricky,
-  accuracy,
-  onCompare,
+  badges,
   onPrevious,
   onNext,
   canGoPrevious,
 }: WordDisplayProps) => (
-  <div className="flex items-center justify-between gap-4">
+  // The outer element takes two shares of the page's free height (the third goes under the content), so the
+  // row sits midway between the header and the videos.
+  <div className="flex flex-[2] flex-col justify-center py-4" data-flex-space>
+  {/* As wide as the video cards (--cards-w, see useFitToViewport), so the arrow circles line up with them. */}
+  <div className="w-full max-w-[var(--cards-w,100%)] mx-auto">
+  <div className="flex items-center justify-between gap-4 py-1">
     <button
       type="button"
       onClick={onPrevious}
       disabled={!canGoPrevious}
-      className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ink-muted hover:bg-sage-50 disabled:opacity-30 disabled:pointer-events-none transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage-600"
+      className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-surface text-ink [border:var(--card-border)] shadow-card hover:bg-sage-50 disabled:opacity-30 disabled:pointer-events-none transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage-600"
       aria-label="Previous word"
     >
       <ChevronLeft className="w-7 h-7" aria-hidden="true" />
     </button>
 
-    <div className="flex flex-col items-center flex-1 space-y-2">
-      <p className="text-base md:text-lg font-medium text-ink-muted">Sign this word</p>
-      <h2 className="text-4xl md:text-6xl font-semibold tracking-tight text-ink">{english}</h2>
-      <p className="text-2xl md:text-4xl font-semibold text-primary" lang="ko">
-        {korean}
-      </p>
-      {(tricky || onCompare) && (
-        <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
-          {tricky && (
-            <HeaderChip
-              title={
-                accuracy !== undefined
-                  ? `Fluent signers were recognised ${Math.round(accuracy * 100)}% of the time on this sign.`
-                  : undefined
-              }
-            >
-              <Flame className="h-3.5 w-3.5" aria-hidden="true" />
-              tricky sign
-            </HeaderChip>
-          )}
-          {onCompare && (
-            <PillButton size="sm" variant="secondary" icon={<GitCompare className="h-4 w-4" />} onClick={onCompare}>
-              Compare with…
-            </PillButton>
-          )}
-        </div>
-      )}
+    <div className="flex flex-col items-center flex-1 space-y-1">
+      <p className="sr-only">Sign this word</p>
+      <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
+        <h2 className="text-4xl md:text-6xl font-semibold tracking-tight text-ink leading-none">
+          {english}
+        </h2>
+        <p className="relative top-[2px] md:top-[3px] text-2xl md:text-4xl font-semibold text-primary leading-none" lang="ko">
+          {korean}
+        </p>
+        {badges}
+      </div>
     </div>
 
     <button
       type="button"
       onClick={onNext}
-      className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ink-muted hover:bg-sage-50 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage-600"
+      className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-surface text-ink [border:var(--card-border)] shadow-card hover:bg-sage-50 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage-600"
       aria-label="Next word"
     >
       <ChevronRight className="w-7 h-7" aria-hidden="true" />
     </button>
+  </div>
+  </div>
   </div>
 );
 
@@ -218,7 +245,7 @@ const ResetDialog = ({ onReset }: ResetDialogProps) => {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <PillButton variant="ghost" onClick={() => setOpen(true)} icon={<RotateCcw className="h-4 w-4" />} className="px-3 md:px-5 text-danger hover:bg-sage-50">
+      <PillButton size="sm" variant="ghost" onClick={() => setOpen(true)} icon={<RotateCcw className="h-4 w-4" />} className="px-3 md:px-4 text-danger hover:bg-sage-50">
         <span className="hidden md:inline">Reset</span>
         <span className="sr-only md:hidden">Reset</span>
       </PillButton>
@@ -265,6 +292,15 @@ const Learn = () => {
   const decks = useMemo(() => availableDecks(), []);
   const deckWords = useMemo(() => wordsInDeck(deck).map((w) => w.english), [deck]);
   const [compareOpen, setCompareOpen] = useState(false);
+  const [view, setViewState] = useState<StageView>(loadView);
+  const setView = useCallback((v: StageView) => {
+    setViewState(v);
+    try {
+      localStorage.setItem(VIEW_STORAGE_KEY, v);
+    } catch {
+      /* preference just isn't remembered */
+    }
+  }, []);
 
   const [practiceQueue, setPracticeQueue] = useState<string[]>(() =>
     shuffleArray(wordsInDeck(loadDeckChoice()).map((w) => w.english)),
@@ -384,31 +420,32 @@ const Learn = () => {
     <div className="relative min-h-screen flex flex-col bg-background">
       {/* Header */}
       <header className="fixed top-0 left-0 right-0 z-50 bg-background [border-bottom:var(--card-border)]">
-        <div className="max-w-7xl mx-auto px-6 py-4">
+        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 pt-4 pb-5">
           {/* Top row: Logo and action buttons */}
-          <div className="flex items-center justify-between mb-4">
+          <div className="flex items-center justify-between mb-1">
             <img
-              src="/koala_logo.png"
+              src="/koala_wordmark.svg"
               alt="Koala - Go to homepage"
-              className="h-14 md:h-14 w-auto cursor-pointer hover:opacity-80 transition-opacity mix-blend-multiply dark:mix-blend-screen mt-2 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded"
+              className="h-6 md:h-8 w-auto cursor-pointer hover:opacity-80 transition-opacity focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage-600 rounded"
               onClick={() => navigate("/")}
               onKeyDown={(e) => e.key === "Enter" && navigate("/")}
               tabIndex={0}
               role="button"
             />
 
-            <div className="flex items-center gap-1 sm:gap-2">
+            <div className="flex items-center gap-1 sm:gap-2 -mr-4">
               <HeaderSelect
                 aria-label="Choose a deck"
                 value={deck}
                 onValueChange={handleDeckChange}
-                className="w-[132px] sm:w-[190px] md:w-[240px]"
+                size="sm"
+                className="w-[124px] sm:w-[160px] md:w-[190px]"
                 options={[
                   { value: "all", label: `All words (${AVAILABLE_WORDS.length})` },
                   ...decks.map((d) => ({ value: d.id, label: `${d.label} (${d.count})` })),
                 ]}
               />
-              <PillButton variant="ghost" onClick={handleShuffle} icon={<Shuffle className="h-4 w-4" />} className="px-3 md:px-5">
+              <PillButton size="sm" variant="ghost" onClick={handleShuffle} icon={<Shuffle className="h-4 w-4" />} className="px-3 md:px-4">
                 <span className="hidden md:inline">Shuffle</span>
                 <span className="sr-only md:hidden">Shuffle</span>
               </PillButton>
@@ -435,11 +472,11 @@ const Learn = () => {
           `Current word: ${currentWordData.english}, Korean: ${currentWordData.korean}`}
       </div>
 
-      {/* Main content: word prompt, then two equal cards */}
+      {/* Main content: word header, then the Practice / Quiz stage */}
       <main
         className={`
-          flex-1 flex flex-col items-stretch
-          max-w-6xl mx-auto w-full px-4 sm:px-6 gap-8 pt-40 pb-12
+          flex-1 flex flex-col items-stretch after:content-[''] after:flex-1
+          max-w-[1360px] mx-auto w-full px-4 sm:px-6 gap-4 pt-[129px] pb-3
           transition-opacity duration-700 ease-out
           ${isLoaded ? "opacity-100" : "opacity-0"}
         `}
@@ -448,40 +485,41 @@ const Learn = () => {
           <WordDisplay
             english={currentWordData.english}
             korean={currentWordData.korean}
-            tricky={isTricky(currentWordData.english)}
-            accuracy={heldOutAccuracy(currentWordData.english)}
-            onCompare={compareWith.length > 0 ? () => setCompareOpen(true) : undefined}
+            badges={
+              <WordBadges
+                tricky={isTricky(currentWordData.english)}
+                accuracy={heldOutAccuracy(currentWordData.english)}
+                // Compare shows demo videos, so it is a Practice-only helper.
+                onCompare={view === "practice" && compareWith.length > 0 ? () => setCompareOpen(true) : undefined}
+              />
+            }
             onPrevious={handlePrevious}
             onNext={handleNext}
             canGoPrevious={currentIndex > 0}
           />
         )}
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
-          {/* Example video + attribution */}
-          <div>
-            <VideoExampleCard word={currentWord} />
-            <p className="text-xs text-ink-muted mt-4 text-center">
-              Clips trimmed from the original source videos:{" "}
-              <a
-                href="https://doi.org/10.1007/978-3-030-37731-1_43"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="underline hover:text-ink transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage-600"
-              >
-                Yang et al., "The Korean Sign Language Dataset for Action Recognition," MMM 2020
-              </a>
-            </p>
-          </div>
-
-          {/* Your camera */}
-          <LearningCard
+        {currentWord && (
+          <Stage
             word={currentWord}
+            view={view}
+            onViewChange={setView}
             onNext={handleNext}
-            onPrevious={handlePrevious}
             onFeedback={updateProgress}
           />
-        </div>
+        )}
+
+        <p className="text-xs text-ink-muted text-center mt-2">
+          Original source videos:{" "}
+          <a
+            href="https://doi.org/10.1007/978-3-030-37731-1_43"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline hover:text-ink transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage-600"
+          >
+            Yang et al., "The Korean Sign Language Dataset for Action Recognition," MMM 2020
+          </a>
+        </p>
       </main>
 
       {currentWord && compareWith.length > 0 && (

@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Globe } from "lucide-react";
-import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 
 const JumpyText = ({
@@ -52,11 +51,9 @@ interface HeroProps {
 }
 
 export const Hero = ({ onStartLearning, onOpenDictionary }: HeroProps) => {
-  const navigate = useNavigate();
   const shouldReduceMotion = useReducedMotion();
   const [isKorean, setIsKorean] = useState(false);
   const [isWiggling, setIsWiggling] = useState(false);
-
   const textVariants = shouldReduceMotion
     ? { initial: {}, animate: {}, exit: {} }
     : {
@@ -72,19 +69,9 @@ export const Hero = ({ onStartLearning, onOpenDictionary }: HeroProps) => {
   const toggleLanguage = () => setIsKorean((prev) => !prev);
 
   return (
-    <div className="min-h-screen flex flex-col relative overflow-hidden bg-white dark:bg-black">
+    <div className="min-h-screen flex flex-col relative overflow-hidden bg-background">
       {/* Header */}
-      <header className="w-full flex items-center justify-between px-6 md:px-12 py-4 absolute top-0 left-0 z-50 bg-transparent">
-        <img
-          src="/koala_logo.png"
-          alt="Koala - Korean Sign Language Learning"
-          onClick={() => navigate("/")}
-          onKeyDown={(e) => e.key === "Enter" && navigate("/")}
-          tabIndex={0}
-          role="button"
-          className="h-20 w-auto cursor-pointer hover:opacity-80 transition-opacity mix-blend-multiply dark:mix-blend-screen focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded"
-        />
-
+      <header className="w-full flex items-center justify-end px-6 md:px-12 py-4 absolute top-0 left-0 z-50 bg-transparent">
         <div className="flex items-center gap-3">
           <Button
             variant="ghost"
@@ -115,12 +102,31 @@ export const Hero = ({ onStartLearning, onOpenDictionary }: HeroProps) => {
         </div>
       </header>
 
-      {/* Main Content */}
-      <main className="flex flex-1 items-center justify-center px-6 pt-32 pb-16">
-        <div className="max-w-5xl mx-auto text-center">
+      {/* Main Content: koala on the left, brand and headline on the right */}
+      <main className="flex-1 grid md:grid-cols-2 xl:grid-cols-[1.15fr_1fr] items-center gap-6 md:gap-20 w-full max-w-7xl mx-auto px-6 md:px-12 pt-20 pb-10">
+        <div className="relative justify-self-center">
+          <img
+            src="/koala_plush.webp"
+            width={758}
+            height={839}
+            alt=""
+            aria-hidden="true"
+            className="relative w-auto h-auto max-w-full max-h-[37vh] md:max-h-[82vh] select-none pointer-events-none"
+          />
+        </div>
+
+        <div className="w-full max-w-2xl justify-self-center text-center">
+          <img
+            src="/koala_wordmark.svg"
+            width={406}
+            height={131}
+            alt="Koala - Korean Sign Language Learning"
+            className="mx-auto mb-8 md:mb-10 h-16 md:h-20 w-auto"
+          />
+
           {/* Animated Heading */}
           <h1
-            className="text-5xl md:text-7xl lg:text-8xl font-semibold tracking-tight leading-[1.1] mb-6 relative"
+            className="text-[2.75rem] md:text-5xl lg:text-6xl xl:text-7xl font-semibold tracking-tight leading-[1.15] mb-5 relative"
             lang={isKorean ? "ko" : "en"}
           >
             <span className="invisible block" aria-hidden="true">
@@ -171,12 +177,12 @@ export const Hero = ({ onStartLearning, onOpenDictionary }: HeroProps) => {
 
           {/* Animated Subtext */}
           <div
-            className="text-xl md:text-2xl lg:text-3xl text-gray-600 dark:text-gray-400 font-normal mb-12 max-w-3xl mx-auto leading-relaxed relative"
+            className="text-xl lg:text-2xl text-gray-600 dark:text-gray-400 font-normal mb-8 max-w-lg xl:max-w-xl mx-auto leading-relaxed relative"
             lang={isKorean ? "ko" : "en"}
           >
             <span className="invisible block" aria-hidden="true">
-              Master Korean Sign Language through interactive practice with
-              real-time feedback.
+              Build your skills through interactive practice with real-time
+              feedback.
             </span>
 
             <AnimatePresence mode="wait">
@@ -194,14 +200,14 @@ export const Hero = ({ onStartLearning, onOpenDictionary }: HeroProps) => {
                 aria-live="polite"
               >
                 {isKorean
-                  ? "실시간 피드백과 함께 상호작용하며 한국 수어를 마스터하세요."
-                  : "Master Korean Sign Language through interactive practice with real-time feedback."}
+                  ? "실시간 피드백과 함께하는 인터랙티브 연습으로 실력을 키워보세요."
+                  : "Build your skills through interactive practice with real-time feedback."}
               </motion.p>
             </AnimatePresence>
           </div>
 
           {/* CTA Buttons */}
-          <div className="flex flex-col sm:flex-row gap-4 justify-center items-center mb-20">
+          <div className="flex flex-col sm:flex-row gap-4 justify-center items-center mb-6">
             <motion.div
               animate={
                 isWiggling && !shouldReduceMotion
@@ -217,48 +223,30 @@ export const Hero = ({ onStartLearning, onOpenDictionary }: HeroProps) => {
               <Button
                 size="lg"
                 onClick={onStartLearning}
-                className="w-full sm:w-auto px-12 py-7 rounded-full text-lg"
+                className="w-full sm:w-auto h-16 px-16 rounded-full text-xl [&_svg]:size-6"
               >
                 {isKorean ? "연습하기" : "Practice"}
-                <ArrowRight className="ml-2 h-5 w-5" aria-hidden="true" />
+                <ArrowRight className="ml-2" aria-hidden="true" />
               </Button>
             </motion.div>
           </div>
-
-          {/* Features Section */}
-          <div className="grid grid-cols-2 gap-8 md:gap-16 max-w-2xl mx-auto pt-8 border-t border-gray-200/50 dark:border-gray-800/50">
-            <div className="space-y-2">
-              <div className="text-5xl md:text-6xl font-semibold text-primary tracking-tight">
-                100%
-              </div>
-              <div
-                className="text-base md:text-lg text-gray-600 dark:text-gray-400"
-                lang={isKorean ? "ko" : "en"}
-              >
-                {isKorean ? "영원히 무료" : "Free Forever"}
-              </div>
-            </div>
-            <div className="space-y-2">
-              <div className="text-5xl md:text-6xl font-semibold text-primary tracking-tight">
-                AI
-              </div>
-              <div
-                className="text-base md:text-lg text-gray-600 dark:text-gray-400"
-                lang={isKorean ? "ko" : "en"}
-              >
-                {isKorean ? "인공지능 기반 학습" : "AI Powered Learning"}
-              </div>
-            </div>
-          </div>
         </div>
       </main>
-      {/* Peeking koala */}
-      <img
-        src="/koala_wave.png"
-        alt=""
-        aria-hidden="true"
-        className="absolute bottom-2 right-12 w-48 md:w-72 translate-y-1/4 pointer-events-none select-none"
-      />
+
+      <footer
+        className="absolute bottom-3 inset-x-0 px-6 text-center font-serif text-xs text-gray-500 dark:text-gray-400"
+        lang={isKorean ? "ko" : "en"}
+      >
+        © 2026 Koala · {isKorean ? "제작: " : "Built by "}
+        <a
+          href="https://jonathanreyes.dev"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="underline underline-offset-2 hover:text-foreground"
+        >
+          Jonathan Reyes
+        </a>
+      </footer>
     </div>
   );
 };

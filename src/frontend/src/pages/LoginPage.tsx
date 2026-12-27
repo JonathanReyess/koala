@@ -19,7 +19,7 @@ export const LoginPage: React.FC = () => {
 
   return (
     <div
-      className="min-h-screen flex items-center justify-center p-4 bg-gray-50"
+      className="min-h-screen flex items-center justify-center p-4 bg-background"
       style={{ perspective: "1000px" }} // Critical for 3D rotation effect
     >
       <Card className="w-full max-w-md animate-flip-in">
