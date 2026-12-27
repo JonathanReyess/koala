@@ -18,20 +18,35 @@ export function useFitToViewport(rootRef: RefObject<HTMLElement>, deps: Dependen
     const fit = () => {
       if (!wide.matches) {
         root.style.removeProperty("--video-max-h");
+        root.closest("main")?.style.removeProperty("--cards-w");
         return;
       }
       const main = root.closest("main") ?? root.parentElement;
-      const last = main?.lastElementChild as HTMLElement | null;
-      if (!main || !last) return;
+      const first = main?.firstElementChild;
+      const last = main?.lastElementChild;
+      if (!main || !first || !last) return;
       const wells = Array.from(root.querySelectorAll<HTMLElement>("[data-media-well]")).filter((w) => w.offsetParent !== null);
       if (wells.length === 0) return;
       const wellH = Math.max(...wells.map((w) => w.getBoundingClientRect().height));
-      // Bottom of the actual content (main stretches to fill the screen, so use its last child + padding).
-      const contentBottom = last.getBoundingClientRect().bottom + window.scrollY + parseFloat(getComputedStyle(main).paddingBottom || "0");
-      const chrome = contentBottom - wellH;
+      // Height of the content itself plus main's paddings. Measured from the first child, not the top of the
+      // page, so the free space left by vertically centring the content is not counted.
+      const style = getComputedStyle(main);
+      let contentH = last.getBoundingClientRect().bottom - first.getBoundingClientRect().top;
+      // An element marked data-flex-space stretches into the free height; count only its content and padding.
+      if (first instanceof HTMLElement && first.hasAttribute("data-flex-space") && first.firstElementChild) {
+        const s = getComputedStyle(first);
+        const natural = first.firstElementChild.getBoundingClientRect().height + parseFloat(s.paddingTop || "0") + parseFloat(s.paddingBottom || "0");
+        contentH -= first.getBoundingClientRect().height - natural;
+      }
+      const mainTop = main.getBoundingClientRect().top + window.scrollY;
+      const chrome = mainTop + parseFloat(style.paddingTop || "0") + contentH + parseFloat(style.paddingBottom || "0") - wellH;
       const cap = Math.max(minPx, Math.floor(window.innerHeight - chrome - slackPx));
       const next = `${cap}px`;
       if (root.style.getPropertyValue("--video-max-h") !== next) root.style.setProperty("--video-max-h", next);
+      // Publish the card row's outer width (measured after the cap is applied) so siblings can line up with it.
+      const left = wells[0].closest("section")?.getBoundingClientRect().left;
+      const right = wells[wells.length - 1].closest("section")?.getBoundingClientRect().right;
+      if (left !== undefined && right !== undefined) main.style.setProperty("--cards-w", `${right - left}px`);
     };
 
     // Two passes: setting the cap can change wrapping (e.g. the controls grid), so re-measure once more.

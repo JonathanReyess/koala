@@ -12,7 +12,7 @@ describe("design tokens", () => {
 
   it("defines every token from the spec (two clash-avoiding renames documented in index.css)", () => {
     const expected: Record<string, string> = {
-      bg: "#FBFCFB", surface: "#FFFFFF", "card-radius": "20px", "media-radius": "16px", "media-inset": "16px",
+      bg: "#FBF9FA", surface: "#FFFFFF", "card-radius": "20px", "media-radius": "16px", "media-inset": "16px",
       ink: "#1B2430", "text-muted": "#6B7280", danger: "#E24B4A", "btn-radius": "999px", "btn-height": "44px", "chip-radius": "999px",
     };
     for (const [k, v] of Object.entries(expected)) expect(value(k), k).toBe(v);
@@ -22,7 +22,7 @@ describe("design tokens", () => {
   });
 
   it("is sage-only: the page canvas is near-white, sage-200 is the existing pale --primary", () => {
-    expect(value("background")).toMatch(/^120 14% 98\.6%/); // = #FBFCFB
+    expect(value("background")).toMatch(/^330 20% 98%/); // = #FBF9FA
     expect(value("sage-200")).toBe("#b1d2b2");
   });
 

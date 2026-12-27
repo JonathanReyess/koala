@@ -20,7 +20,7 @@ export const SignupPage: React.FC = () => {
   return (
     <div
       // 1. Use custom background and add 3D perspective style
-      className="min-h-screen flex items-center justify-center p-4 bg-gray-50"
+      className="min-h-screen flex items-center justify-center p-4 bg-background"
       style={{ perspective: "1000px" }}
     >
       {/* 2. Apply flip animation and reverse starting direction.

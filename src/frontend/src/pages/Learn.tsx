@@ -106,7 +106,7 @@ const ProgressBar = ({ current, total }: ProgressBarProps) => {
 
   return (
     <div
-      className="w-full bg-sage-50 rounded-full h-2 overflow-hidden"
+      className="w-full bg-[color-mix(in_srgb,var(--sage-200)_80%,transparent)] rounded-full h-2 overflow-hidden"
       role="progressbar"
       aria-valuenow={current}
       aria-valuemin={0}
@@ -195,12 +195,17 @@ const WordDisplay = ({
   onNext,
   canGoPrevious,
 }: WordDisplayProps) => (
-  <div className="flex items-center justify-between gap-4 py-3">
+  // The outer element takes two shares of the page's free height (the third goes under the content), so the
+  // row sits midway between the header and the videos.
+  <div className="flex flex-[2] flex-col justify-center py-4" data-flex-space>
+  {/* As wide as the video cards (--cards-w, see useFitToViewport), so the arrow circles line up with them. */}
+  <div className="w-full max-w-[var(--cards-w,100%)] mx-auto">
+  <div className="flex items-center justify-between gap-4 py-1">
     <button
       type="button"
       onClick={onPrevious}
       disabled={!canGoPrevious}
-      className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-ink-muted hover:bg-sage-50 disabled:opacity-30 disabled:pointer-events-none transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage-600"
+      className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-surface text-ink [border:var(--card-border)] shadow-card hover:bg-sage-50 disabled:opacity-30 disabled:pointer-events-none transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage-600"
       aria-label="Previous word"
     >
       <ChevronLeft className="w-7 h-7" aria-hidden="true" />
@@ -209,10 +214,10 @@ const WordDisplay = ({
     <div className="flex flex-col items-center flex-1 space-y-1">
       <p className="sr-only">Sign this word</p>
       <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
-        <h2 className="text-4xl md:text-5xl font-semibold tracking-tight text-ink leading-none">
+        <h2 className="text-4xl md:text-6xl font-semibold tracking-tight text-ink leading-none">
           {english}
         </h2>
-        <p className="relative top-[2px] md:top-[3px] text-2xl md:text-3xl font-semibold text-primary leading-none" lang="ko">
+        <p className="relative top-[2px] md:top-[3px] text-2xl md:text-4xl font-semibold text-primary leading-none" lang="ko">
           {korean}
         </p>
         {badges}
@@ -222,11 +227,13 @@ const WordDisplay = ({
     <button
       type="button"
       onClick={onNext}
-      className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-ink-muted hover:bg-sage-50 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage-600"
+      className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-surface text-ink [border:var(--card-border)] shadow-card hover:bg-sage-50 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage-600"
       aria-label="Next word"
     >
       <ChevronRight className="w-7 h-7" aria-hidden="true" />
     </button>
+  </div>
+  </div>
   </div>
 );
 
@@ -413,20 +420,20 @@ const Learn = () => {
     <div className="relative min-h-screen flex flex-col bg-background">
       {/* Header */}
       <header className="fixed top-0 left-0 right-0 z-50 bg-background [border-bottom:var(--card-border)]">
-        <div className="max-w-7xl mx-auto px-6 py-2">
+        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 pt-4 pb-5">
           {/* Top row: Logo and action buttons */}
           <div className="flex items-center justify-between mb-1">
             <img
-              src="/koala_logo.png"
+              src="/koala_wordmark.svg"
               alt="Koala - Go to homepage"
-              className="h-12 md:h-16 w-auto cursor-pointer hover:opacity-80 transition-opacity mix-blend-multiply focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage-600 rounded"
+              className="h-6 md:h-8 w-auto cursor-pointer hover:opacity-80 transition-opacity focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage-600 rounded"
               onClick={() => navigate("/")}
               onKeyDown={(e) => e.key === "Enter" && navigate("/")}
               tabIndex={0}
               role="button"
             />
 
-            <div className="flex items-center gap-1 sm:gap-2">
+            <div className="flex items-center gap-1 sm:gap-2 -mr-4">
               <HeaderSelect
                 aria-label="Choose a deck"
                 value={deck}
@@ -468,8 +475,8 @@ const Learn = () => {
       {/* Main content: word header, then the Practice / Quiz stage */}
       <main
         className={`
-          flex-1 flex flex-col items-stretch
-          max-w-6xl mx-auto w-full px-4 sm:px-6 gap-6 pt-[132px] md:pt-[140px] pb-5
+          flex-1 flex flex-col items-stretch after:content-[''] after:flex-1
+          max-w-[1360px] mx-auto w-full px-4 sm:px-6 gap-4 pt-[129px] pb-3
           transition-opacity duration-700 ease-out
           ${isLoaded ? "opacity-100" : "opacity-0"}
         `}
