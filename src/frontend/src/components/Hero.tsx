@@ -107,8 +107,8 @@ export const Hero = ({ onStartLearning, onOpenDictionary }: HeroProps) => {
         <div className="relative justify-self-center">
           <img
             src="/koala_plush.webp"
-            width={758}
-            height={839}
+            width={765}
+            height={984}
             alt=""
             aria-hidden="true"
             className="relative w-auto h-auto max-w-full max-h-[37vh] md:max-h-[82vh] select-none pointer-events-none"
