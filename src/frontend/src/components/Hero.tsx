@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { HeroKoala } from "./HeroKoala";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Globe } from "lucide-react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
@@ -105,14 +106,7 @@ export const Hero = ({ onStartLearning, onOpenDictionary }: HeroProps) => {
       {/* Main Content: koala on the left, brand and headline on the right */}
       <main className="flex-1 grid md:grid-cols-2 xl:grid-cols-[1.15fr_1fr] items-center gap-6 md:gap-20 w-full max-w-7xl mx-auto px-6 md:px-12 pt-20 pb-10">
         <div className="relative justify-self-center">
-          <img
-            src="/koala_plush.webp"
-            width={765}
-            height={984}
-            alt=""
-            aria-hidden="true"
-            className="relative w-auto h-auto max-w-full max-h-[37vh] md:max-h-[82vh] select-none pointer-events-none"
-          />
+          <HeroKoala reducedMotion={!!shouldReduceMotion} />
         </div>
 
         <div className="w-full max-w-2xl justify-self-center text-center">
