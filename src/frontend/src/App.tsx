@@ -5,14 +5,14 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
-import Learn from "./pages/Learn";
 import { lazy, Suspense } from "react";
+
+const Learn = lazy(() => import("./pages/Learn"));
+const LoginPage = lazy(() => import("./pages/LoginPage").then(({ LoginPage }) => ({ default: LoginPage })));
+const SignupPage = lazy(() => import("./pages/SignupPage").then(({ SignupPage }) => ({ default: SignupPage })));
 
 // Dev-only landmark parity tool; tree-shaken out of production builds.
 const DebugParity = import.meta.env.DEV ? lazy(() => import("./pages/DebugParity")) : null;
-// New Imports for Auth Pages
-import { LoginPage } from "./pages/LoginPage";
-import { SignupPage } from "./pages/SignupPage";
 
 const queryClient = new QueryClient();
 
@@ -22,24 +22,20 @@ const App = () => (
       <Toaster />
       <Sonner />
       <BrowserRouter>
-      <Routes>
-      <Route path="/" element={<Index />} />
-      <Route path="/learn" element={<Learn />} />
-      {DebugParity && (
-        <Route
-          path="/debug/parity"
-          element={
-            <Suspense fallback={null}>
-              <DebugParity />
-            </Suspense>
-          }
-        />
-      )}
-      {/* New Routes for Authentication */}
-      <Route path="/login" element={<LoginPage />} />
-      <Route path="/signup" element={<SignupPage />} />
-      <Route path="*" element={<NotFound />} />
-    </Routes>
+        <Suspense fallback={
+          <div role="status" className="grid min-h-screen place-items-center bg-background">
+            Loading…
+          </div>
+        }>
+          <Routes>
+            <Route path="/" element={<Index />} />
+            <Route path="/learn" element={<Learn />} />
+            {DebugParity && <Route path="/debug/parity" element={<DebugParity />} />}
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/signup" element={<SignupPage />} />
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </Suspense>
       </BrowserRouter>
     </TooltipProvider>
   </QueryClientProvider>

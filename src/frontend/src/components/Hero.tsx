@@ -48,10 +48,11 @@ const JumpyText = ({
 
 interface HeroProps {
   onStartLearning: () => void;
+  onPrepareLearning?: () => void;
   onOpenDictionary?: () => void;
 }
 
-export const Hero = ({ onStartLearning, onOpenDictionary }: HeroProps) => {
+export const Hero = ({ onStartLearning, onPrepareLearning }: HeroProps) => {
   const shouldReduceMotion = useReducedMotion();
   const [isKorean, setIsKorean] = useState(false);
   const [isWiggling, setIsWiggling] = useState(false);
@@ -216,6 +217,9 @@ export const Hero = ({ onStartLearning, onOpenDictionary }: HeroProps) => {
             >
               <Button
                 size="lg"
+                onPointerEnter={onPrepareLearning}
+                onFocus={onPrepareLearning}
+                onPointerDown={onPrepareLearning}
                 onClick={onStartLearning}
                 className="w-full sm:w-auto h-16 px-16 rounded-full text-xl [&_svg]:size-6"
               >

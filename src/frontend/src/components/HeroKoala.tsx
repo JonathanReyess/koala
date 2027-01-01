@@ -11,8 +11,8 @@ function hasTransparentCorner(video: HTMLVideoElement) {
 }
 
 // The fallback sheet holds 36 frames in a 6 by 6 grid.
-const frameWidth = 600;
-const frameHeight = 738;
+const frameWidth = 480;
+const frameHeight = 590;
 const columns = 6;
 const frameCount = 36;
 const framesPerSecond = 30;
@@ -51,7 +51,7 @@ function WaveFrames({ onStart, onFinish }: { onStart: () => void; onFinish: () =
       request = requestAnimationFrame(draw);
     };
 
-    sheet.src = "/koala_wave_sheet.webp";
+    sheet.src = "/koala_wave_sheet_480.webp";
     sheet.decode()
       .then(() => {
         if (cancelled) return;
